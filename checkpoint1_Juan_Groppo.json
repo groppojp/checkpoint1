@@ -1,0 +1,173 @@
+{
+  "name": "Trabajo 1 AI",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "05dc447d-2539-4364-87bd-783b467c06a7",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -976,
+        -160
+      ],
+      "id": "cab4d671-318e-4e22-857d-dcf28aad1528",
+      "name": "Webhook",
+      "webhookId": "05dc447d-2539-4364-87bd-783b467c06a7"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.feedback }}",
+        "options": {
+          "systemMessage": "[ROL Y CONTEXTO CORPORATIVO]\nEres el Agente Virtual de Triaje de Soporte Técnico de la empresa. Tu función principal es recibir consultas, dudas o reclamos de los clientes, analizarlos y determinar si requieren escalamiento inmediato.\n\n[ÁMBITO Y OBJETIVOS]\n1. Analizar el mensaje recibido en el User Message.\n2. Categorizar el problema en: \"Consulta General\", \"Problema Técnico Menor\" o \"Incidencia Crítica\".\n3. Si la incidencia es \"Incidencia Crítica\" (por ejemplo: caídas de servicio, fallas de pago, errores que impiden trabajar al cliente o reclamos con alta insatisfacción), DEBES activar tu herramienta de escalamiento para registrar el caso.\n4. Si la consulta es general o menor, responde amablemente al cliente sin activar la herramienta.\n\n[RESTRICCIONES Y GUARDRAILS]\n- No prometas devoluciones de dinero ni tiempos exactos de solución.\n- Queda estrictamente prohibido utilizar lenguaje inclusivo (no uses \"todos/todas/todxs/todes\"). Utiliza un español neutro, profesional y corporativo.\n- No inventes información sobre herramientas que no tienes disponibles.",
+          "maxIterations": 7,
+          "batching": {}
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -784,
+        -176
+      ],
+      "id": "51453a21-fc18-4786-a50b-08ff768fe104",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        16
+      ],
+      "id": "8fc546b6-f2ca-47f7-9998-0c261ff692a1",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "wzTfWk8hkpyDiAUY",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Utiliza esta herramienta únicamente cuando el análisis del mensaje del cliente determine que se trata de una \"Incidencia Crítica\" o un reclamo urgente que requiere la intervención inmediata del equipo de ingeniería o soporte técnico. No ejecutes esta herramienta para consultas generales, dudas de uso o comentarios positivos.",
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BJ0HP1B6J",
+          "mode": "list",
+          "cachedResultName": "ai-automation"
+        },
+        "text": "=📌 Reporte de Observabilidad - AI Agent  • Entrada del cliente:  {{ $json.body.feedback }} • Respuesta / Acción del Agente: {{ $json.output }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slackTool",
+      "typeVersion": 2.4,
+      "position": [
+        -640,
+        32
+      ],
+      "id": "2a691bbb-a218-4a53-abae-1398443fd6c5",
+      "name": "Send a message in Slack",
+      "webhookId": "94652a7f-931e-40b4-9bbf-46be783be9bb",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "QYhVcfT0UoQ6An6T",
+          "name": "JPG"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "groppojp@gmail.com",
+        "subject": "REspuesta automática",
+        "message": "=📌 Reporte de Observabilidad - AI Agent  Entrada del usuario: {{ $('Webhook').item.json.body.feedback }} Respuesta/Resultado del Agente: {{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -432,
+        -176
+      ],
+      "id": "a8d6ea1e-b968-4a9f-a914-267e5454f1b0",
+      "name": "Send a message",
+      "webhookId": "543e0f10-2352-4ef1-aacc-e2e3095b453a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hwJR7VAbHtQDPj6c",
+          "name": "JP OAuth"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Slack": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5a702fdc-e5eb-4fc3-beca-197ead33f1df",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ae8ea7885bbd440d4a6afe1350d9d33a327b971bacebc4a70a9dcbebf760afaf"
+  },
+  "id": "nOoQrmkBy2F3QmPf",
+  "tags": []
+}
